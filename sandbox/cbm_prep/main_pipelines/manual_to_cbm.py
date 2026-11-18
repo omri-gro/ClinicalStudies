@@ -7,37 +7,36 @@ from sandbox import *
 from pipelines import mean_manual_pipe, medium_pipe
 
 sys.path.append(r'C:\Users\omrig\DataAnalysisProjects\ClinicalStudies')
-from clinstudtools import careful_map, apply_arbitration_override
+from clinstudtools import careful_map, apply_arbitration_override, parse_arbitration_rules, get_reviewer_pair_mapping
 from clinstudtools.transforms import filter_by_reference, filter_by_condition, filter_samples_by_condition, filter_samples_by_multiple_conditions
 from clinstudtools.utils import read_to_df
 
 
 if __name__ == "__main__":
-    suffix = ''
-    sites = ['BWH', 'CPG', 'HUP', 'LMU', 'SYN', 'TASMC']
+    suffix = '_submitted_check'
+    all_sites = ['BWH', 'CPG', 'HUP', 'LMU', 'SYN', 'TASMC']
     analysis_name = "cbm_method_comparison"
     meta_path = r'config.yaml'
     test_arm = 'CBM'
     ref_arm = 'manual'
     cbm_version = 'v325'  # v317 / v319 / v325
 
+    rmv_sites = []  # default - []
+
     bin_params = False
-    inter = True
+    inter = False
     by_site = True
+    by_reviewer_pair = True
 
     only_hard_params = False
 
-    exprt_long = True
-    exprt_mtrx = True
-    plot_reg = True
+    exprt_long = False
+    exprt_mtrx = False
+    plot_reg = False
+    calc_bias = False
 
-    min_inv = 2  # False or number  currently does not seem to make much of a difference
-    rmv_brd = False
-    max_unclass_cbm = False  # number (0-100) or False   currently doesn't matter, makes not difference to any parameter
-    min_wbc_mnl = False  # number or False   don't use use value>=100, currently TASMC raw data is percentages
-    min_wbc_cbm = 200  # number or False
-    diff500 = True
-    crf_ssn = 'all'  # 'all' or 'post'
+
+
     aftr_2nd_ssn = False  # suggest not to use this one
     cbm_thresholding = False  # if True than CBM<1% changes to 0 for hairy cells, LGL and atypical
     after_last_ssn = False  # for lym types, smudge, Pelger, Auer Rods & RBC distributions, use only after mid-Jan session samples
@@ -49,26 +48,42 @@ if __name__ == "__main__":
     lym3sites = False  # only ['BWH', 'SYN', 'TASMC'] for the lymphocytes subtypes
 
 
+    # toggleables for sure False
+    rmv_brd = False
+    max_unclass_cbm = False  # number (0-100) or False   currently doesn't matter, makes not difference to any parameter
+    min_wbc_mnl = False  # number or False   don't use use value>=100, currently TASMC raw data is percentages
+    crf_ssn = 'all'  # 'all' or 'post'
+
+
+    # toggleables for sure True
+    min_inv = 2  # False or number
+    diff500 = True
+    min_wbc_cbm = 200  # number or False
+
+
     max_unclassstr = f'_maxuncls{max_unclass_cbm}' if max_unclass_cbm else ''
     min_wbcmnlstr = f'_minmnlwbc{min_wbc_mnl}' if min_wbc_mnl else ''
     min_wbccbmstr = f'_mincbmwbc{min_wbc_cbm}' if min_wbc_cbm else ''
     rmv_brdstr = '_bdrrmv' if rmv_brd else ''
-    min_inv_str = f'_mininv{min_inv}' if min_inv else ''
-    diff500str = '_Plasma500' if diff500 else ''
+    min_inv_str = f'_mininv{min_inv}' if min_inv and min_inv!=2 else ''
+    diff500str = '' if diff500 else '_noPlasma500'
     scnd_ssn_str = '_aftr2ndssn' if aftr_2nd_ssn else ''
     cbm_thres_str = '_cbm_thres' if cbm_thresholding else ''
-    after_last_ssn_str = '_aftrlstssn' if after_last_ssn else '_all_ssns'
+    after_last_ssn_str = '_aftrlstssn' if after_last_ssn else ''
     cbm_version_str = f'_{cbm_version}' if cbm_version else ''
     no_cpg_str = '_no_CPG' if no_cpg else ''
     no_arb_cands_str = '_NoArbCands' if no_arb_cands else ''
     rmv_tech_flgs_str = '_NoTechFlgs' if rmv_tech_flgs else ''
     unclass_str = f'_{max_unclass_cbm}unclass' if max_unclass_cbm else ''
     lym3sites_str = '_lym3sites' if lym3sites else ''
-    save_name = f'mnl_{max_unclassstr}{min_wbcmnlstr}{min_wbccbmstr}{rmv_brdstr}{min_inv_str}{diff500str}{scnd_ssn_str}{cbm_thres_str}{after_last_ssn_str}{no_cpg_str}{cbm_version_str}{no_arb_cands_str}{rmv_tech_flgs_str}{unclass_str}{lym3sites_str}{suffix}'
+    sites_str = f"no_{'&'.join(rmv_sites)}" if rmv_sites else ""
+    save_name = f'mnl_{max_unclassstr}{min_wbcmnlstr}{min_wbccbmstr}{rmv_brdstr}{min_inv_str}{diff500str}{scnd_ssn_str}{cbm_thres_str}{after_last_ssn_str}{no_cpg_str}{cbm_version_str}{no_arb_cands_str}{rmv_tech_flgs_str}{unclass_str}{lym3sites_str}{sites_str}{suffix}'
 
 
     # string for filtering raw CBM file (more can be added later)
     raw_cbm_cond = f"`Total WBC`>={min_wbc_cbm}" if min_wbc_cbm else None
+
+    sites = [site for site in all_sites if site not in rmv_sites]
 
 
     cur_dir = os.path.abspath(os.path.dirname(__file__))
@@ -208,6 +223,11 @@ if __name__ == "__main__":
     arb_rules = read_to_df(f'flt_lists/{arb_file}', file_dir=os.getcwd())
     df = apply_arbitration_override(df, arb_df, arb_rules, metadata)
 
+    # Generate mapping and attach to ClV data
+    pair_mapping_df = get_reviewer_pair_mapping(df, arb_rules, metadata)
+    df = df.merge(pair_mapping_df, on=['Site', 'SampleID', 'Variable'], how='left')
+
+
     # still need to deal with arbitration of binary and graded parameters
     # binary_vars = metadata.variable_groups["PLT morphology"] + metadata.variable_groups["RBC arrangement"] + metadata.variable_groups["WBC morphology"]
     binary_vars = ['PLT Clumps', 'Satellitisms']
@@ -255,11 +275,6 @@ if __name__ == "__main__":
     if max_unclass_cbm:
         cbm_df = filter_samples_by_condition(cbm_df, f"Variable == 'Unclassified WBC' and Value <= {max_unclass_cbm}")
 
-
-    # cbm_df = filter_by_condition(cbm_df, f"SampleID != '05394'")
-    # cbm_df = filter_by_condition(cbm_df, f"SampleID != '05385'")
-
-
     """
     # RnA analysis areas that are incorrect
     df = filter_by_reference(
@@ -267,6 +282,9 @@ if __name__ == "__main__":
         target_vars=['RBC Agglutination', 'Rouleaux']
     )
     """
+
+    # Attach the mapping to CBM data so splits align
+    cbm_df = cbm_df.merge(pair_mapping_df, on=['Site', 'SampleID', 'Variable'], how='left')
 
     all_dfs = pd.concat([df, cbm_df])
 
@@ -388,19 +406,27 @@ if __name__ == "__main__":
             needed_vals=vals_to_print,
             needed_grades=['ScanID'])
 
+    # Run comparisons split by Reviewer Pair
+    if by_reviewer_pair:
+        methd_comp.batch_compare(levels_a=ref_arm, levels_b=test_arm, variables=vars_to_test, split_by='Reviewer_Pair')
+        methd_comp.save_results(rf'results/mnl/{save_name}_by_revs_reg.csv')
+        if plot_reg:
+            methd_comp.plot_all_regressions(f'results/mnl/{save_name}_by_revs_reg.pdf')
 
 
     methd_comp.batch_fit([ref_arm], [test_arm], vars_to_test)
     if by_site:
         methd_comp.batch_fit([ref_arm], [test_arm], vars_to_test, site_filters=sites)
-    methd_comp.calc_all_biases(metadata.crit_points)
+    if calc_bias:
+        methd_comp.calc_all_biases(metadata.crit_points)
     methd_comp.save_results(rf'results/mnl/{save_name}_reg.csv')
-    methd_comp.save_results(rf'results/mnl/{save_name}_bias.xlsx', result_type='bias')
+    if calc_bias:
+        methd_comp.save_results(rf'results/mnl/{save_name}_bias.xlsx', result_type='bias')
 
     if plot_reg:
         methd_comp.plot_all_regressions(f'results/mnl/{save_name}_reg.pdf')
 
-
+r"""
     # ---------------------------------------------------------
     # Generate MS Word Appendix
     # ---------------------------------------------------------
@@ -459,4 +485,4 @@ if __name__ == "__main__":
         ref_arm_name='Manual Microscope Reviews [%]',
         test_arm_name='CBM Analyzer [%]',
     )
-
+"""

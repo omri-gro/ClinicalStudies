@@ -217,8 +217,12 @@ def check_diff_sum(df, metadata, diff_cells="WBC diff", tolerance=5, auto_conver
 
     # Report
     elif flagged.any():
-        sample_ids = df.loc[flagged, "SampleID"]
-        for sid, total in zip(sample_ids, wbc_sum[flagged]):
+        for idx, row in df[flagged].iterrows():
+            sid = str(row["SampleID"])
+            if "Site" in df.columns: sid += f", Site: {row['Site']}"
+            if "Method" in df.columns: sid += f", Method: {row['Method']}"
+            total = wbc_sum.loc[idx]
+
             if drop_flagged:
                 print(f"\033[91mSample {sid} dropped: {diff_cells} sum = {total:.1f}%\033[0m")
             else:

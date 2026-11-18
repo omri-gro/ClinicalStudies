@@ -392,7 +392,7 @@ def overlay_regression_line(
         print(f'\033[91moverlay_regression_line must receive either data or reg argument\033[0m')
         return fig, ax
     if getattr(reg, "slope", None) is None or not np.isfinite(reg.slope):
-        print(f'\033[91mSlope not provided or is infinite, regression not plotted\033[0m')
+        # print(f'\033[91mSlope not provided or is infinite, regression not plotted\033[0m')
         return fig, ax
 
 

@@ -1,0 +1,741 @@
+variables:
+ Segmented Neutrophil:
+  aliases:
+   - Segmented neutrophil
+   - Neutrophils %
+   - Segs%
+   - Neutrophils %, film
+   - Segmented Neutrophils
+   - segmented neutrophil
+   - segmented_neutrophil_percentage
+  groups:
+   - WBC diff
+   - percent
+   - WBC&PLT compare
+   - manual compare
+   - WBC diff-related
+  crit_points: [40, 70]
+  normal_range: [40, 70]
+ Band Neutrophil:
+  aliases:
+   - Band neutrophil
+   - Bands %
+   - Band %
+   - Band Neutrophils
+   - band neutrophil
+   - band_neutrophil_percentage
+  groups:
+   - WBC diff
+   - percent
+   - WBC&PLT compare
+   - manual compare
+   - WBC diff-related
+  crit_points: [0, 3]
+  normal_range: [0, 3]
+ Metamyelocyte:
+  aliases:
+   - Metamyelocytes %
+   - Metamyelסcyte %
+   - Metamyelocytes
+   - metamyelocyte
+   - metamyelocyte_percentage
+  groups:
+   - WBC diff
+   - percent
+   - WBC&PLT compare
+   - manual compare
+   - WBC diff-related
+  crit_points: [0, 2]
+  normal_range: [0, 2]
+ Myelocyte:
+  aliases:
+   - Myelocyte %
+   - Myelocytes %
+   - Myelocytes
+   - myelocyte
+   - myelocyte_percentage
+   - Myeloid %
+  groups:
+   - WBC diff
+   - percent
+   - WBC&PLT compare
+   - manual compare
+   - WBC diff-related
+  crit_points: [0, 2]
+  normal_range: [0, 2]
+ Promyelocyte:
+  aliases:
+   - Promyelocytes %
+   - Promyelocyte %
+   - Promyelocytes
+   - promyelocyte
+   - promyelocyte_percentage
+  groups:
+   - WBC diff
+   - percent
+   - WBC&PLT compare
+   - manual compare
+   - WBC diff-related
+  crit_points: [0, 2]
+  normal_range: [0, 2]
+ Blast:
+  aliases:
+   - Blasts %
+   - Blast %
+   - Blasts
+   - blast
+   - blast_percentage
+  groups:
+   - WBC diff
+   - percent
+   - WBC&PLT compare
+   - OMR compare
+   - WBC diff-related
+  crit_points: [0, 2, 5]
+  normal_range: [0, 2]
+ Plasma Cell:
+  aliases:
+   - Plasma Cells %
+   - Plasma Cell %
+   - Plasma cells %
+   - Plasma Cells
+   - Plasma cell
+   - plasma cell
+   - plasma_cell_percentage
+  groups:
+   - WBC diff
+   - percent
+   - WBC&PLT compare
+   - manual compare
+   - WBC diff-related
+  crit_points: [0, 1, 2]
+  normal_range: [0, 1]
+ Lymphocyte:
+  aliases:
+   - Lymphocytes %
+   - Lymphocyte %
+   - Lymphocytes %, film
+   - Lymphocytes
+   - lymphocyte
+   - lymphocyte_percentage
+  groups:
+   - WBC diff
+   - percent
+   - WBC&PLT compare
+   - manual compare
+   - WBC diff-related
+  crit_points: [20, 50]
+  normal_range: [20, 50]
+ LGL:
+  aliases:
+   - LARGE GRANULAR LYMPHOCYTES PRESENT
+   - Large Granular Lymphocyte
+   - Large granular lymphocytes %
+   - Large Granular Lymphocytes (LGLs)
+   - Large Granular Lymphocytes
+   - large granular lymphocyte
+   - large_granular_lymphocyte_percentage
+  groups:
+   - WBC diff
+   - percent
+   - WBC&PLT compare
+   - manual compare
+   - WBC diff-related
+  crit_points: [0, 10, 15]
+  normal_range: [0, 5]
+ Reactive Lymphocyte:
+  aliases:
+   - Atypical Lymphocytes %
+   - Reactive Lymphs (absolute)
+   - Atypical Lymphocyte
+   - Atypical lymphocytes %
+   - Atypical Lymphocytes
+   - atypical lymphocyte
+   - atypical_lymphocyte_percentage
+  groups:
+   - WBC diff
+   - percent
+   - WBC&PLT compare
+   - manual compare
+   - WBC diff-related
+  crit_points: [0, 20, 40]
+  normal_range: [0, 5]
+ Abnormal Lymphocyte:
+  aliases:
+   - Aberrant Lymphocyte
+   - Aberrant lymphocytes %
+   - Aberrant Lymphocytes
+   - aberrant lymphocyte
+   - aberrant_lymphocyte_percentage
+  groups:
+   - WBC diff
+   - percent
+   - WBC&PLT compare
+   - manual compare
+   - WBC diff-related
+  crit_points: [0, 2]
+  normal_range: [0, 2]
+ Monocyte:
+  aliases:
+   - Monocytes %
+   - Mסnocyte %
+   - MONO%(%)
+   - Monocytes %, film
+   - Monocytes
+   - monocyte
+   - monocyte_percentage
+  groups:
+   - WBC diff
+   - percent
+   - WBC&PLT compare
+   - OMR compare
+   - WBC diff-related
+  crit_points: [4, 8]
+  normal_range: [4, 8]
+ Basophil:
+  aliases:
+   - Basophils %
+   - Basסphil %
+   - BASO%(%)
+   - Basophils %, film
+   - Basophils
+   - basophil
+   - basophil_percentage
+  groups:
+   - WBC diff
+   - percent
+   - WBC&PLT compare
+   - OMR compare
+   - WBC diff-related
+  crit_points: [0, 2, 5]
+  normal_range: [0, 2]
+ Eosinophil:
+  aliases:
+   - Eosinophils %
+   - Eosinophil %
+   - EO%(%)
+   - Eosinophils %, film
+   - Eosinophils
+   - eosinophil
+   - eosinophil_percentage
+  groups:
+   - WBC diff
+   - percent
+   - WBC&PLT compare
+   - OMR compare
+   - WBC diff-related
+  crit_points: [0, 6]
+  normal_range: [0, 6]
+ Unclassified WBC:
+  aliases:
+   - Not classed
+   - Unclassified %
+   - Unclassified Cells
+   - unclassified
+   - unclassified_percentage
+  groups:
+   - WBC diff
+   - percent
+   - noncomparable
+   - WBC diff-related
+ Other WBC:
+  aliases:
+   - Other
+   - Other Cell Type %
+   - Other%
+   - Other %
+  groups:
+   - WBC diff
+   - percent
+   - noncomparable
+   - WBC diff-related
+ nRBC:
+  aliases:
+   - Erythroblast (NRBC)
+   - nRBC per 100 WBCs
+   - nRBC %
+   - NRBC
+   - NRBC%(%)
+   - NRBC, film
+   - Nucleated RBCs*
+   - NRBCs
+   - Normoblast
+   - nucleated rbc
+   - nucleated_rbc_percentage
+   - Nucleated RBCs
+  groups:
+   - WBC-like
+   - percent-like
+   - WBC&PLT compare
+   - OMR compare
+   - WBC diff-related
+  crit_points: [0, 1]
+  normal_range: [0, 1]
+ Smudge Cell:
+  aliases:
+   - Smudge cell
+   - Smudge Cells
+   - Smudge Cells*
+   - smudge cell
+   - Smudge
+   - smudge_cell_percentage
+  groups:
+   - density
+   - count
+   - WBC&PLT compare
+   - WBC diff-related
+  crit_points: [0, 1]
+  normal_range: [0, 10]
+ Artifact:
+  aliases:
+   - Artefact
+   - Artifacts
+   - artifact
+   - artifact_percentage
+  groups:
+   - WBC-like
+   - percent-like
+ PLT Estimate:
+  aliases:
+   - Platelet Estimate
+   - PLT(10^3/uL)
+   - Platelets manual - blood
+   - platelet
+   - platelet_density_count
+  groups:
+   - PLT Estimate
+   - count
+   - WBC&PLT compare
+   - OMR compare
+  crit_points: [150, 450]
+  normal_range: [150, 450]
+ PLT Clumps:
+  aliases:
+   - PLT clumps
+   - Platelets Clumping
+   - Platelets clumps
+   - PLT morphology (present / not present) [PLT Clumping]
+   - plt_clump
+   - platelet_clumping_count
+  groups:
+   - PLT morphology
+   - density
+   - binary
+   - PLT arrangement
+  normal_range: [0, 5]
+ Satellitisms:
+  aliases:
+   - PLT SATELLITISM NOTED ON SMEAR
+   - Platelets Satellitism
+   - PLT morphology (present / not present) [PLT Satellitism]
+   - PLT Satellitism
+   - platelet_satellitism_count
+  groups:
+   - PLT morphology
+   - density
+   - binary
+   - PLT arrangement
+  normal_range: [0, 5]
+ Macroplatelets:
+  aliases:
+   - GIANT PLT'S NOTED ON SMEAR
+   - Giant Platelets
+   - Giant platelets
+   - PLT morphology (graded 0-3)\\n [Giant Platelets]
+   - giant platelet
+   - giant platelets
+   - giant_platelets_percentage
+  groups:
+   - PLT morphology
+   - percent
+   - grade
+  crit_points: [0, 11, 20]
+  normal_range: [0, 11]
+ Anisocytosis:
+  aliases:
+   - anisocytosis
+   - anisocytosis_percentage
+   - RBC morphology - size (graded 0-3) [Anisocytosis]
+  groups:
+   - RBC morphology
+   - grade
+   - RBC size
+  crit_points: [0, 11, 20]
+  normal_range: [0, 11]
+  thresholds: [11, 20]
+  grades: [0, 2, 3]
+ Hypochromia:
+  aliases:
+   - Hypochromasia
+   - Hypochromatic cells
+   - hypochromatic
+   - hypochromia
+   - hypochromia_percentage
+   - RBC morphology - color (graded 0-3) [Hypochromia]
+   - Hypochromatic
+  groups:
+   - RBC morphology
+   - percent
+   - grade
+   - RBC color
+   - RBC diff
+  crit_points: [0, 11, 20]
+  normal_range: [0, 11]
+  thresholds: [11, 20]
+  grades: [0, 2, 3]
+ Macrocytes:
+  aliases:
+   - Macrocytosis
+   - macrocytes
+   - macrocytes_percentage
+   - RBC morphology - size (graded 0-3) [Macrocytosis]
+  groups:
+   - RBC morphology
+   - percent
+   - grade
+   - RBC size
+   - RBC diff
+  crit_points: [0, 11, 20]
+  normal_range: [0, 11]
+  thresholds: [11, 20]
+  grades: [0, 2, 3]
+ Microcytes:
+  aliases:
+   - Microcytosis
+   - microcytes
+   - microcytes_percentage
+   - RBC morphology - size (graded 0-3) [Microcytosis]
+  groups:
+   - RBC morphology
+   - percent
+   - grade
+   - RBC size
+   - RBC diff
+  crit_points: [0, 11, 20]
+  normal_range: [0, 11]
+  thresholds: [11, 20]
+  grades: [0, 2, 3]
+ Parasites:
+  aliases:
+   - Parasites/Micro-organisms
+   - Micro-organisms (Parasites)
+   - micro_organisms
+   - micro organisms
+   - micro_organisms_percentage
+   - RBC morphology - Inclusions (graded 0-3) [Parasites]
+   - Micro-organisms
+  groups:
+   - RBC morphology
+   - percent
+   - grade
+   - RBC inclusions
+   - RBC diff
+  crit_points: [0, 1, 5]
+  normal_range: [0, 1]
+  thresholds: [0, 1, 5]
+  grades: [0, 1, 2, 3]
+ Poikilocytosis:
+  aliases:
+   - Poikilocytes
+   - poikilocytosis
+   - poikilocytosis_percentage
+   - RBC morphology - shape (graded 0-3) [Poikilocytosis]
+  groups:
+   - RBC morphology
+   - percent
+   - grade
+   - RBC shape
+  crit_points: [0, 11, 20]
+  normal_range: [0, 11]
+  thresholds: [11, 20]
+  grades: [0, 2, 3]
+ Polychromasia:
+  aliases:
+   - Polychromatic cells
+   - polychromatic
+   - polychromasia
+   - polychromasia_percentage
+   - RBC morphology - color (graded 0-3) [Polychromasia]
+   - Polychromatic
+  groups:
+   - RBC morphology
+   - percent
+   - grade
+   - RBC color
+   - RBC diff
+  crit_points: [0, 5, 20]
+  normal_range: [0, 5]
+  thresholds: [5, 20]
+  grades: [0, 2, 3]
+ RBC Agglutination:
+  aliases:
+   - RBC agglutination
+   - Agglutination
+   - agglutination
+   - agglutination_count
+   - RBC morphology - Irregular distribution (graded 0-3) [Agglutination]
+  groups:
+   - RBC morphology
+   - density
+   - grade
+   - RBC arrangement
+  normal_range: [0, 5]
+ Schistocytes:
+  aliases:
+   - Schistocytes (RBC Fragments)
+   - schistocytes
+   - schistocytes_percentage
+   - RBC morphology - shape (graded 0-3) [Schistocytes]
+  groups:
+   - RBC morphology
+   - percent
+   - grade
+   - RBC shape
+   - RBC diff
+  crit_points: [0, 1, 2]
+  normal_range: [0, 1]
+  thresholds: [0, 1, 2]
+  grades: [0, 1, 2, 3]
+ Sickle cells:
+  aliases:
+   - Sickle Cells
+   - sickle
+   - sickle cells
+   - sickle_cells_percentage
+   - RBC morphology - shape (graded 0-3) [Sickle cells]
+   - Sickle
+  groups:
+   - RBC morphology
+   - percent
+   - grade
+   - RBC shape
+   - RBC diff
+  crit_points: [0, 1, 2]
+  normal_range: [0, 1]
+  thresholds: [1, 2]
+  grades: [0, 2, 3]
+ Spherocytes:
+  aliases:
+   - spherocytes
+   - spherocytes_percentage
+   - RBC morphology - shape (graded 0-3) [Spherocytes]
+  groups:
+   - RBC morphology
+   - percent
+   - grade
+   - RBC shape
+   - RBC diff
+  crit_points: [0, 5, 20]
+  normal_range: [0, 5]
+  thresholds: [5, 20]
+  grades: [0, 2, 3]
+ Stomatocytes:
+  aliases:
+   - stomatocytes
+   - stomatocytes_percentage
+   - RBC morphology - shape (graded 0-3) [Stomatocytes]
+  groups:
+   - RBC morphology
+   - percent
+   - grade
+   - RBC shape
+   - RBC diff
+  crit_points: [0, 5, 20]
+  normal_range: [0, 5]
+  thresholds: [5, 20]
+  grades: [0, 2, 3]
+ Target cells:
+  aliases:
+   - Target Cells
+   - Target
+   - target
+   - target cells
+   - target_cells_percentage
+   - RBC morphology - shape (graded 0-3) [Target cells]
+  groups:
+   - RBC morphology
+   - percent
+   - grade
+   - RBC shape
+   - RBC diff
+  crit_points: [0, 5, 20]
+  normal_range: [0, 5]
+  thresholds: [5, 20]
+  grades: [0, 2, 3]
+ Tear drop cells:
+  aliases:
+   - Dacrocytes/Tear Drop
+   - Tear Drop Cells
+   - Teardrop cells
+   - Tear Drop
+   - tear_drop
+   - teardrop cells
+   - teardrop_cells_percentage
+   - RBC morphology - shape (graded 0-3) [Teardrop cells]
+  groups:
+   - RBC morphology
+   - percent
+   - grade
+   - RBC shape
+   - RBC diff
+  crit_points: [0, 5, 20]
+  normal_range: [0, 5]
+  thresholds: [5, 20]
+  grades: [0, 2, 3]
+ Total Neutrophil:
+  aliases:
+   - Neutrophil %
+   - NEUT%(%)
+  groups:
+   - WBC diff
+   - percent
+   - derived
+  derived_from:
+   components:
+    - Segmented Neutrophil
+    - Band Neutrophil
+  crit_points: [40, 70]
+  normal_range: [40, 70]
+ Total Lymphocyte:
+  aliases:
+   - LYMPH%(%)
+  groups:
+   - WBC diff
+   - percent
+   - derived
+  derived_from:
+   components:
+    - Lymphocyte
+    - LGL
+    - Reactive Lymphocyte
+    - Abnormal Lymphocyte
+  crit_points: [20, 50]
+  normal_range: [20, 50]
+ Immature:
+  groups:
+   - WBC diff
+   - percent
+   - derived
+  derived_from:
+   components:
+    - Metamyelocyte
+    - Myelocyte
+    - Promyelocyte
+  crit_points: [0, 1, 2]
+  normal_range: [0, 1]
+ Immature&Blast:
+  groups:
+   - WBC diff
+   - percent
+   - derived
+  derived_from:
+   components:
+    - Metamyelocyte
+    - Myelocyte
+    - Promyelocyte
+    - Blast
+  crit_points: [0, 1, 5]
+  normal_range: [0, 1]
+ Promylo&Myelo:
+  groups:
+   - WBC diff
+   - percent
+   - derived
+  derived_from:
+   components:
+    - Myelocyte
+    - Promyelocyte
+  crit_points: [0, 1, 5]
+  normal_range: [0, 1]
+ TotalWBC:
+  aliases:
+   - Total WBC
+  groups:
+   - TotalCount
+ TotalRBC:
+  aliases:
+   - Total RBC count
+   - Total RBC
+   - Red Blood Cell Count - Total number of RBCs counted
+   - RBC Differential - Total number of cells counted
+  groups:
+   - TotalCount
+ TotalPLT:
+  aliases:
+   - Total platelet count
+   - Platelet Count - Total number of PLTs counted
+   - Platelet Count - Total number of platelets counted
+  groups:
+   - TotalCount
+ Age:
+  groups:
+   - DemData
+ Sex:
+  groups:
+   - DemData
+ WBC:
+  aliases:
+   - WBC Auto
+   - WBC(10^3/uL)
+  groups:
+   - autoCBC
+ HGB:
+  aliases:
+   - Hemoglobin
+   - HGB(g/dL)
+  groups:
+   - autoCBC
+ HCT:
+  aliases:
+   - Hematocrit
+   - HCT(L/L)
+  groups:
+   - autoCBC
+ MCV:
+  aliases:
+   - MCV(fL)
+  groups:
+   - autoCBC
+ MCH:
+  aliases:
+   - MCH(pg)
+  groups:
+   - autoCBC
+ MCHC:
+  aliases:
+   - MCHC(g/dL)
+  groups:
+   - autoCBC
+ RDW:
+  aliases:
+   - RDWCV
+   - RDW-CV(%)
+  groups:
+   - autoCBC
+ MPV:
+  aliases:
+   - MPV(fL)
+   - Mean platelet volume
+  groups:
+   - autoCBC
+ RBC Auto:
+  aliases:
+   - RBC
+   - RBC(10^6/uL)
+  groups:
+   - autoCBC
+ Total RBC:
+  aliases:
+   - totalRBC
+   - RBC Differential - Total number of cells counted
+  groups:
+   - derived
+ Total WBC:
+  aliases:
+   - total_differential_count
+  groups:
+   - derived
+ ScanID:
+  aliases:
+   - scan_id
+   - Scan UUID

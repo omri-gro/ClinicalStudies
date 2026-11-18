@@ -73,3 +73,77 @@ def apply_arbitration_override(df: pd.DataFrame, arb_df: pd.DataFrame, rules_df:
     df_out.update(arb_prep.set_index(idx_cols).loc[fulfilled_idx, ['Value']])
 
     return df_out.reset_index()
+
+
+def resolve_reference_values(df, arb_name='Arbitrator', inv_col='Investigator',
+                             final_name='Mean Investigator', only_final=False):
+    """
+    To be used when reviewer names are already standardized and arbitrator
+    values only appear where arbitration is needed.
+    Resolves final reference values by prioritizing arbitrator data and
+    averaging regular reviewers for un-arbitrated samples.
+    only_final=False to get just the final calculated/arbitrated values,
+    and True to keep the raw Rev1/Rev2 rows alongside the final values.
+    """
+    # Dynamically identify standard grouping columns present in the dataset
+    group_cols = [c for c in ['SampleID', 'Site', 'Method', 'Variable'] if c in df.columns]
+
+    # Isolate Arbitrator rows and tag them as the final reference
+    arb_mask = df[inv_col] == arb_name
+    arb_df = df[arb_mask].copy()
+    arb_df[inv_col] = final_name
+    arb_df['ValueOrigin'] = 'Arbitrator'
+
+    # Isolate regular reviewers
+    reg_df = df[~arb_mask].copy()
+
+    # Discard regular reviewer rows for any arbitrated group
+    if not arb_df.empty:
+        arb_idx = arb_df.set_index(group_cols).index
+        reg_idx = reg_df.set_index(group_cols).index
+        reg_df = reg_df[~reg_idx.isin(arb_idx)].copy()
+
+    # Calculate means for the remaining regular reviewers
+    reg_df['Value'] = pd.to_numeric(reg_df['Value'], errors='coerce')
+    means_df = reg_df.dropna(subset=['Value']).groupby(group_cols, as_index=False)['Value'].mean()
+    means_df[inv_col] = final_name
+    means_df['ValueOrigin'] = 'Mean'
+
+    # Combine the calculated means and arbitrator overrides into a single "final values" dataframe
+    final_df = pd.concat([means_df, arb_df], ignore_index=True)
+
+    # Return either just the final values or the remaining raw data + final values
+    if only_final:
+        return final_df
+
+    return pd.concat([reg_df, final_df], ignore_index=True)
+
+
+def get_reviewer_pair_mapping(df: pd.DataFrame, arb_rules: pd.DataFrame, metadata: "MetadataBundle",
+                              inv_col: str = 'Investigator', final_name: str = 'Mean Investigator',
+                              arb_name: str = 'Arbitrator') -> pd.DataFrame:
+    """
+    Creates a mapping DataFrame that links every [Site, SampleID, Variable] to its exact
+    reference origin (either the specific Reviewer Pair or the Arbitrator).
+    """
+    # 1. Map Site & SampleID to the sorted pair of regular reviewers
+    regular_mask = (df[inv_col] != final_name) & (df[inv_col] != arb_name)
+    pair_mapping = df[regular_mask].groupby(['Site', 'SampleID'])[inv_col].apply(
+        lambda x: ' & '.join(sorted(x.dropna().unique()))
+    ).reset_index()
+    pair_mapping.rename(columns={inv_col: 'Reviewer_Pair'}, inplace=True)
+
+    # 2. Build full mapping for each reference value
+    ref_mapping = df[df[inv_col] == final_name][['Site', 'SampleID', 'Variable']].drop_duplicates()
+    ref_mapping = ref_mapping.merge(pair_mapping, on=['Site', 'SampleID'], how='left')
+
+    # 3. Override with Arbitrator where applicable
+    rules_keys = parse_arbitration_rules(arb_rules, metadata)
+    if not rules_keys.empty:
+        rk = rules_keys[['Site', 'SampleID', 'Variable']].copy()
+        rk['Is_Arb'] = True
+        ref_mapping = ref_mapping.merge(rk, on=['Site', 'SampleID', 'Variable'], how='left')
+        ref_mapping.loc[ref_mapping['Is_Arb'] == True, 'Reviewer_Pair'] = arb_name
+        ref_mapping.drop(columns=['Is_Arb'], inplace=True)
+
+    return ref_mapping

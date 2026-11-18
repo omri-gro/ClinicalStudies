@@ -33,7 +33,7 @@ if __name__ == "__main__":
 
     exprt_mtrx = False
     exprt_long = False
-    plot_reg = False
+    plot_reg = True
     keep_names = False  # use investigators' full names - creates very wide 'all investigators' comparison matrix if True
     min_inv_site = 2
 
@@ -198,8 +198,8 @@ if __name__ == "__main__":
 
 
         methd_comp.batch_fit(['REF'], ['TEST'], ndc_vars_list)
-        # if not only_merged:
-        #     methd_comp.batch_fit(['REF'], ['TEST'], ndc_vars_list, site_filters=sites)
+        if not only_merged:
+            methd_comp.batch_fit(['REF'], ['TEST'], ndc_vars_list, site_filters=sites)
         methd_comp.calc_all_biases(metadata.crit_points)
         methd_comp.save_results(rf'results/{save_name}_bma_reg.csv')
         methd_comp.save_results(rf'results/{save_name}_bias.xlsx', result_type='bias')

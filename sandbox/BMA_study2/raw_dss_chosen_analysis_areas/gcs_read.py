@@ -698,7 +698,7 @@ if __name__ == "__main__":
     BASE_DIR = "events"
     CLASSES_FILE = "label_classes.yml"  # Path to your local classes mapping file
 
-    not_signed = True  # if True then search does not require sign-off and just takes latest chosen analysis areas
+    not_signed = False  # if True then search does not require sign-off and just takes latest chosen analysis areas
 
     bucket_name = BUCKET
     PREFIX = fr'{BASE_DIR}/{machine}'

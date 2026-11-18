@@ -1164,7 +1164,7 @@ class MethodComparator:
                 label = format_filter_label(rec.get("stratum", {}))
                 plot_title = f"{varname}\n{label}" if label else varname
                 scpc_style = {'title': plot_title, 'xlabel': xname, 'ylabel': yname}
-                final_style = plotting.merge_styles(base_style, user_style, scpc_style)
+                final_style = plotting.merge_styles(base_style, scpc_style, user_style)
 
                 # ---- plotting ----
                 fig, ax = plt.subplots(figsize=final_style.get("figsize", (6, 5)))

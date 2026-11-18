@@ -66,8 +66,16 @@ def raw_to_df(file_name, site=None, method=None, sheet_name='Sheet1', dir=None):
         raise ValueError(f"No sample ID column found in {file_name}")
     df.rename(columns={id_col: "SampleID"}, inplace=True)
 
-    if "SampleID" not in df.columns:
-        raise ValueError(f"Missing 'SampleID' column in {file_name}")
+    # Handle Site column priority: 1) site argument, 2) existing column, 3) extract from SampleID
+    if site is not None:
+        df["Site"] = site
+    elif "Site" not in df.columns:
+        # Extract everything before the first digit and replace empty strings with NA
+        extracted_sites = df["SampleID"].astype(str).str.extract(r'^(.*?)(?=\d)')[0].str.strip().replace('', pd.NA)
+
+        # Only create the Site column if a string prefix was actually found in the IDs
+        if extracted_sites.notna().any():
+            df["Site"] = extracted_sites
 
     # use appropriate ID standardization method according to study type
     # if 'Mast cell' in df.columns and df['SampleID'][0][-2].isalpha():
@@ -76,7 +84,7 @@ def raw_to_df(file_name, site=None, method=None, sheet_name='Sheet1', dir=None):
     possible_inv_cols = ["Investigator", "Reviewer", "Investigator's Name", "Reviewer's Name", "Reviewer's full name"]
     inv_col = next((col for col in possible_inv_cols if col in df.columns), None)
     if inv_col:
-        inv_str = ', '.join(df[inv_col].unique())
+        inv_str = ', '.join(df[inv_col].dropna().astype(str).unique())
         num_inv = df[inv_col].nunique()
         print(f'{num_inv} investigators in dataframe: {inv_str}')
         df.rename(columns={inv_col: "Investigator"}, inplace=True)
@@ -84,8 +92,6 @@ def raw_to_df(file_name, site=None, method=None, sheet_name='Sheet1', dir=None):
     df = standardize_sample_ids(df, id_col="SampleID", no_dup=False)
 
     # Add metadata columns
-    if isinstance(site, str):
-        df["Site"] = site
     if isinstance(method, str):
         df["Method"] = method
     df["FileName"] = os.path.basename(file_name)
