@@ -7,10 +7,10 @@ from sandbox import *
 from pipelines import mean_manual_pipe, medium_pipe
 
 sys.path.append(r'C:\Users\omrig\DataAnalysisProjects\ClinicalStudies')
-from clinstudtools import careful_map, apply_arbitration_override, parse_arbitration_rules, get_reviewer_pair_mapping
+from clinstudtools import careful_map
 from clinstudtools.transforms import filter_by_reference, filter_by_condition, filter_samples_by_condition, filter_samples_by_multiple_conditions
 from clinstudtools.utils import read_to_df
-
+from clinstudtools.arbitration import apply_arbitration_override, parse_arbitration_rules, get_reviewer_pair_mapping
 
 if __name__ == "__main__":
     suffix = '_submitted_check'
@@ -21,19 +21,20 @@ if __name__ == "__main__":
     ref_arm = 'manual'
     cbm_version = 'v325'  # v317 / v319 / v325
 
-    rmv_sites = []  # default - []
+    rmv_sites = ['SYN']  # default - []
+    rmv_pairs = []
 
     bin_params = False
     inter = False
-    by_site = True
-    by_reviewer_pair = True
+    by_site = False
+    by_reviewer_pair = False
 
     only_hard_params = False
 
     exprt_long = False
     exprt_mtrx = False
     plot_reg = False
-    calc_bias = False
+    calc_bias = True
 
 
 
@@ -76,8 +77,9 @@ if __name__ == "__main__":
     rmv_tech_flgs_str = '_NoTechFlgs' if rmv_tech_flgs else ''
     unclass_str = f'_{max_unclass_cbm}unclass' if max_unclass_cbm else ''
     lym3sites_str = '_lym3sites' if lym3sites else ''
-    sites_str = f"no_{'&'.join(rmv_sites)}" if rmv_sites else ""
-    save_name = f'mnl_{max_unclassstr}{min_wbcmnlstr}{min_wbccbmstr}{rmv_brdstr}{min_inv_str}{diff500str}{scnd_ssn_str}{cbm_thres_str}{after_last_ssn_str}{no_cpg_str}{cbm_version_str}{no_arb_cands_str}{rmv_tech_flgs_str}{unclass_str}{lym3sites_str}{sites_str}{suffix}'
+    sites_str = f"_no_{'&'.join(rmv_sites)}" if rmv_sites else ""
+    pairs_str = f"_no_{'-'.join([p.replace(' ', '').replace('&', '') for p in rmv_pairs])}" if rmv_pairs else ""
+    save_name = f'mnl_{max_unclassstr}{min_wbcmnlstr}{min_wbccbmstr}{rmv_brdstr}{min_inv_str}{diff500str}{scnd_ssn_str}{cbm_thres_str}{after_last_ssn_str}{no_cpg_str}{cbm_version_str}{no_arb_cands_str}{rmv_tech_flgs_str}{unclass_str}{lym3sites_str}{sites_str}{pairs_str}{suffix}'
 
 
     # string for filtering raw CBM file (more can be added later)
@@ -288,6 +290,10 @@ if __name__ == "__main__":
 
     all_dfs = pd.concat([df, cbm_df])
 
+    all_dfs['Reviewer_Pair'] = all_dfs['Reviewer_Pair'].fillna('Unassigned')
+    if rmv_pairs:
+        all_dfs = all_dfs[~all_dfs['Reviewer_Pair'].isin(rmv_pairs)]
+
     # cases to always remove - horrible slides, horrible scans, etc.
     rmv_df = read_to_df('flt_lists/fully_removed.csv', file_dir=os.getcwd())
     df = filter_by_reference(all_dfs, rmv_df)
@@ -412,6 +418,7 @@ if __name__ == "__main__":
         methd_comp.save_results(rf'results/mnl/{save_name}_by_revs_reg.csv')
         if plot_reg:
             methd_comp.plot_all_regressions(f'results/mnl/{save_name}_by_revs_reg.pdf')
+        methd_comp.clean_calculations()
 
 
     methd_comp.batch_fit([ref_arm], [test_arm], vars_to_test)

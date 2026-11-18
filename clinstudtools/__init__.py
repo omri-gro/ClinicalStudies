@@ -11,6 +11,7 @@ __all__ = [
     "raw_to_df",
     "apply_arbitration_override",
     "get_reviewer_pair_mapping",
+    "parse_arbitration_rules",
     "resolve_reference_values",
     "safe_row_sum",
     "robust_dup"

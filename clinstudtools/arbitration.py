@@ -124,20 +124,25 @@ def get_reviewer_pair_mapping(df: pd.DataFrame, arb_rules: pd.DataFrame, metadat
                               arb_name: str = 'Arbitrator') -> pd.DataFrame:
     """
     Creates a mapping DataFrame that links every [Site, SampleID, Variable] to its exact
-    reference origin (either the specific Reviewer Pair or the Arbitrator).
+    reference origin (either the specific Reviewer Pair or the Arbitrator), using real names.
     """
-    # 1. Map Site & SampleID to the sorted pair of regular reviewers
+    # 1. Identify regular reviewers
     regular_mask = (df[inv_col] != final_name) & (df[inv_col] != arb_name)
-    pair_mapping = df[regular_mask].groupby(['Site', 'SampleID'])[inv_col].apply(
+
+    # 2. Safely use 'Original_Investigator' if assign_dynamic_roles was run, else fallback
+    name_col = 'Original_Investigator' if 'Original_Investigator' in df.columns else inv_col
+
+    # 3. Map Site & SampleID to the sorted pair of real reviewer names
+    pair_mapping = df[regular_mask].groupby(['Site', 'SampleID'])[name_col].apply(
         lambda x: ' & '.join(sorted(x.dropna().unique()))
     ).reset_index()
-    pair_mapping.rename(columns={inv_col: 'Reviewer_Pair'}, inplace=True)
+    pair_mapping.rename(columns={name_col: 'Reviewer_Pair'}, inplace=True)
 
-    # 2. Build full mapping for each reference value
+    # 4. Build full mapping for each reference value
     ref_mapping = df[df[inv_col] == final_name][['Site', 'SampleID', 'Variable']].drop_duplicates()
     ref_mapping = ref_mapping.merge(pair_mapping, on=['Site', 'SampleID'], how='left')
 
-    # 3. Override with Arbitrator where applicable
+    # 5. Override with Arbitrator where applicable
     rules_keys = parse_arbitration_rules(arb_rules, metadata)
     if not rules_keys.empty:
         rk = rules_keys[['Site', 'SampleID', 'Variable']].copy()

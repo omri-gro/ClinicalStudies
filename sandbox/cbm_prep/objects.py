@@ -780,6 +780,11 @@ class MethodComparator:
 
         # ---- generate strata ----
         if split_by and split_by != [None]:
+            # Safeguard against Pandas Categorical null bug
+            for col in split_by:
+                if df_base[col].hasnans:
+                    df_base[col] = df_base[col].fillna("N/A")
+
             grouped = df_base.groupby(split_by, dropna=False)
             strata = list(grouped)
         else:
