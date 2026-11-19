@@ -5,6 +5,7 @@ import pandas as pd
 import numpy as np
 from clinstudtools.core.metadata import MetadataBundle
 from utils import validate_numeric_columns
+from utils.logging import print_red, print_yellow
 
 def calc_diff(df, metadata, diff_cells="WBC diff", total_var="Total WBC", additional_cells=None, to_100=True):
     """
@@ -40,7 +41,7 @@ def calc_diff(df, metadata, diff_cells="WBC diff", total_var="Total WBC", additi
     additional_vars = [v for v in additional_vars if v in df.columns]
 
     if not diff_vars:
-        print(f"Warning: No {diff_cells} variables found in DataFrame.")
+        print_yellow(f"Warning: No {diff_cells} variables found in DataFrame.")
         return df
 
     # Combine all variables used for validation
@@ -107,10 +108,10 @@ def diff_from_total(df, metadata, diff_cells="WBC diff", total_count="Total WBC"
     diff_vars = [v for v in diff_vars if v in df.columns]
 
     if not diff_vars:
-        print(f"\033[91mWarning: No {diff_cells} variables found in DataFrame.\033[0m")
+        print_red(f"Warning: No {diff_cells} variables found in DataFrame.")
         return df
     if total_count not in df.columns:
-        print(f"\033[91mWarning: {total_count} variable not found in DataFrame.\033[0m")
+        print_red(f"Warning: {total_count} variable not found in DataFrame.")
         return df
 
     # Validate and coerce data types using the helper function
@@ -155,7 +156,7 @@ def check_diff_sum(df, metadata, diff_cells="WBC diff", tolerance=5, auto_conver
     wbc_diff_vars = [var for var in wbc_diff_vars if var in df.columns]
 
     if not wbc_diff_vars:
-        print(f"\033[91mNo {diff_cells} variables found in DataFrame.\033[0m")
+        print_red(f"No {diff_cells} variables found in DataFrame.")
         return df
 
     # Compute row-wise sums over diff
@@ -172,11 +173,11 @@ def check_diff_sum(df, metadata, diff_cells="WBC diff", tolerance=5, auto_conver
     offending_idx = df.index[offending_rows]
     # If all values are non-numeric
     if numeric_view.notna().sum().sum() == 0:
-        print("WARNING: All values in selected columns are non-numeric. Nothing to sum.")
+        print_yellow("WARNING: All values in selected columns are non-numeric. Nothing to sum.")
         return df, df.index, numeric_view
     # Print problematic rows
     if not offending_idx.empty:
-        print("Dropping rows with non-numeric values (showing first 5):")
+        print_yellow("Dropping rows with non-numeric values (showing first 5):")
         print(raw.loc[offending_idx].head(5))
     # Keep safe rows only
     df = df.loc[~offending_rows]
@@ -224,9 +225,9 @@ def check_diff_sum(df, metadata, diff_cells="WBC diff", tolerance=5, auto_conver
             total = wbc_sum.loc[idx]
 
             if drop_flagged:
-                print(f"\033[91mSample {sid} dropped: {diff_cells} sum = {total:.1f}%\033[0m")
+                print_red(f"Sample {sid} dropped: {diff_cells} sum = {total:.1f}%")
             else:
-                print(f"\033[91mSample {sid}: {diff_cells} sum = {total:.1f}% (expected ~100%)\033[0m")
+                print_red(f"Sample {sid}: {diff_cells} sum = {total:.1f}% (expected ~100%)")
         if drop_flagged:
             df = df[~flagged]
     else:

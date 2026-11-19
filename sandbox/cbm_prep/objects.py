@@ -9,6 +9,7 @@ import numpy as np
 import math
 import matplotlib.pyplot as plt
 import warnings
+import traceback
 from dataclasses import dataclass, asdict
 from matplotlib.backends.backend_pdf import PdfPages
 
@@ -21,7 +22,7 @@ import sys
 
 sys.path.append(r'C:\Users\omrig\DataAnalysisProjects\ClinicalStudies')
 from clinstudtools.transforms import filter_by_reference, filter_by_condition
-from clinstudtools.utils import ensure_list
+from clinstudtools.utils import ensure_list, track_unique_issues
 from clinstudtools.table_integrity import safe_pivot, filter_to_ids
 from clinstudtools.comparison_labels import normalize_filter_mapping, format_filter_label
 
@@ -267,8 +268,8 @@ class MethodComparator:
         return wide_df
 
     def clean_calculations(self):
-        self.results = {}
-        self.metrics = {}
+        self.results = []
+        self.metrics = []
 
     def _col_from_ids(
             self,
@@ -699,7 +700,8 @@ class MethodComparator:
 
     def batch_fit(self, ref_methods, test_methods, variables, site_filters=None, model="deming", measurement_col="Value"):
         """Run regression across many combinations of methods, variables and sites in one call."""
-        # currently ref_methods, test_methods, variables should be lists, consider option to allow strings as well
+
+        seen_issues = set()  # to avoid repeatedly printing same traceback or warning
 
         ref_methods = ensure_list(ref_methods)
         test_methods = ensure_list(test_methods)
@@ -709,10 +711,10 @@ class MethodComparator:
         for ref, test, var, sites in product(ref_methods, test_methods, variables, site_filters):
             if ref == test:
                 continue
-            try:
+            context_label = f"{ref} vs {test} ({var}, {sites})"
+
+            with track_unique_issues(seen_issues, context_label):
                 self.fit(ref, test, var, site_filter=sites, reg_method=model, measurement_col=measurement_col)
-            except Exception as e:
-                print(f"Skipping {ref} vs {test} ({var}, {sites}): {e}")
 
     def batch_compare(self,
                       *,
@@ -755,6 +757,9 @@ class MethodComparator:
         kwargs :
             Passed through to compare_func.
         """
+        # Initialize the tracking set
+        seen_issues = set()
+
         # ---- find callable for wanted function ---
         if not callable(comp_func):
             if comp_func in ['Regression', 'regression', 'deming']:
@@ -809,15 +814,12 @@ class MethodComparator:
             for level_a, level_b, var in product(levels_a, levels_b, variables):
                 if level_a == level_b:
                     continue
-                try:
+
+                context_label = f"{dim_col} {level_a} vs {level_b} ({var}, {stratum_label})"
+
+                # Context manager instead of the try-except-continue block
+                with track_unique_issues(seen_issues, context_label):
                     comp_func(level_a, level_b, var, dim_col=dim_col, row_filters=combined_filters, **kwargs)
-                except Exception as e:
-                    # print(f"[batch_compare] Skipping comparison: "
-                    #       f"{dim_col} {level_a} vs {level_b}, "
-                    #       f"variable='{var}', "
-                    #       f"{stratum_label}. "
-                    #       f"Reason: {e}")
-                    continue
 
 
     def calc_all_biases(self, crit_points_dict):
@@ -882,6 +884,7 @@ class MethodComparator:
     #         rows.append(row)
     #
     #     return pd.DataFrame(rows)
+
 
     def regressions_to_dataframe(self) -> pd.DataFrame:
         """
