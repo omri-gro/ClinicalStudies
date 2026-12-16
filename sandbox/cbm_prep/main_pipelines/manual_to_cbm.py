@@ -13,7 +13,7 @@ from clinstudtools.utils import read_to_df
 from clinstudtools.arbitration import apply_arbitration_override, parse_arbitration_rules, get_reviewer_pair_mapping
 
 if __name__ == "__main__":
-    suffix = '_submitted_check'
+    suffix = '_submitted'
     all_sites = ['BWH', 'CPG', 'HUP', 'LMU', 'SYN', 'TASMC']
     analysis_name = "cbm_method_comparison"
     meta_path = r'config.yaml'
@@ -23,10 +23,10 @@ if __name__ == "__main__":
 
     rmv_sites = []  # default - []
     rmv_pairs = []
-    just_vars = ['Blast']  # if empty will check all
+    just_vars = ['Plasma Cell']  # if empty will use all
 
     bin_params = False
-    inter = False
+    inter = True
     by_site = True
     by_reviewer_pair = True
 
@@ -37,32 +37,29 @@ if __name__ == "__main__":
     plot_reg = True
     calc_bias = True
 
-
-
-    aftr_2nd_ssn = False  # suggest not to use this one
-    cbm_thresholding = False  # if True than CBM<1% changes to 0 for hairy cells, LGL and atypical
-    after_last_ssn = False  # for lym types, smudge, Pelger, Auer Rods & RBC distributions, use only after mid-Jan session samples
     no_cpg = False
     by_inv = False
-    no_arb_cands = False    # currently not in use - for checking arbitration request for additional slides
-    rmv_tech_flgs = True
-    max_unclass_cbm = False  # number or False
-    lym3sites = False  # only ['BWH', 'SYN', 'TASMC'] for the lymphocytes subtypes
+    rmv_tech_flgs = True  # when submitted - True
+    max_unclass_cbm = False  # number or False; when submitted - True
+    lym3sites = True  # only ['BWH', 'SYN', 'TASMC'] for the lymphocytes subtypes
 
 
-    # toggleables for sure False
+    # region permanent toggleables
     rmv_brd = False
     max_unclass_cbm = False  # number (0-100) or False   currently doesn't matter, makes not difference to any parameter
     min_wbc_mnl = False  # number or False   don't use use value>=100, currently TASMC raw data is percentages
     crf_ssn = 'all'  # 'all' or 'post'
+    aftr_2nd_ssn = False  # suggest not to use this one
+    after_last_ssn = False  # for lym types, smudge, Pelger, Auer Rods & RBC distributions, use only after mid-Jan session samples
+    no_arb_cands = False    # currently not in use - for checking arbitration request for additional slides
+    cbm_thresholding = False  # if True than CBM<1% changes to 0 for hairy cells, LGL and atypical  - currently already done in raw data
 
-
-    # toggleables for sure True
     min_inv = 2  # False or number
     diff500 = True
     min_wbc_cbm = 200  # number or False
+    # endregion
 
-
+    # region save_name construction
     max_unclassstr = f'_maxuncls{max_unclass_cbm}' if max_unclass_cbm else ''
     min_wbcmnlstr = f'_minmnlwbc{min_wbc_mnl}' if min_wbc_mnl else ''
     min_wbccbmstr = f'_mincbmwbc{min_wbc_cbm}' if min_wbc_cbm else ''
@@ -83,6 +80,9 @@ if __name__ == "__main__":
     vars_str = f"_just_{'&'.join(just_vars)}" if just_vars else ""
     save_name = f'mnl_{max_unclassstr}{min_wbcmnlstr}{min_wbccbmstr}{rmv_brdstr}{min_inv_str}{diff500str}{scnd_ssn_str}{cbm_thres_str}{after_last_ssn_str}{no_cpg_str}{cbm_version_str}{no_arb_cands_str}{rmv_tech_flgs_str}{unclass_str}{lym3sites_str}{sites_str}{pairs_str}{vars_str}{suffix}'
 
+    results_save_name = rf'results/mnl/{save_name}'
+    tables_save_name = rf'comp_tables/{save_name}'
+    # endregion
 
     # string for filtering raw CBM file (more can be added later)
     raw_cbm_cond = f"`Total WBC`>={min_wbc_cbm}" if min_wbc_cbm else None
@@ -162,7 +162,7 @@ if __name__ == "__main__":
 
     df = pd.concat(df_srcs_list)
 
-
+    # region filtering lists
     if max_unclass_cbm:
         df['Value'] = pd.to_numeric(df['Value'], errors='coerce')
         df = filter_samples_by_condition(df, f"Variable == 'Unclassified WBC' and Value < {max_unclass_cbm}")
@@ -171,7 +171,7 @@ if __name__ == "__main__":
         df = filter_samples_by_condition(df, f"Variable == 'Total WBC' and Value >= {min_wbc_mnl}")
 
     if diff500:
-        # ONLY filter for these samples for Aberrant Lymphocyte and Plasma Cell.
+        # ONLY filter for these samples for Plasma Cell.
         # Other variables (like Segmented Neutrophil) keep all samples.
         df = filter_by_reference(
             df, 'flt_lists/500_WBC_mnl_cases.csv', include_rows=True,
@@ -205,6 +205,7 @@ if __name__ == "__main__":
         lym_sites = ['BWH', 'SYN', 'TASMC']
         sites_ref_df = pd.DataFrame({'Site': lym_sites})
         df = filter_by_reference(df=df, filtering_source=sites_ref_df, include_rows=True, target_vars=lym_vars)
+    # endregion
 
 
     df = df.query("Value!='--------'").copy()
@@ -247,7 +248,6 @@ if __name__ == "__main__":
     df = create_derived_variables_long(df, metadata)
 
 
-    # cbm_file_name = f'all6_both_CBM_{cbm_version}{suffix}.csv'
     cbm_file_name = f'all6_both_CBM_{cbm_version}.csv'
     cbm_df = medium_pipe(cbm_file_name, None, test_arm, metadata, dir=r'raw/cbm_method_comparison', pre_cond=raw_cbm_cond)
 
@@ -307,6 +307,7 @@ if __name__ == "__main__":
 
     methd_comp = MethodComparator(df)
 
+    # region define parameters
     vars_to_test = metadata.variable_groups['WBC&PLT compare'] + ['Aber&Hairy']
     # grades_to_test = metadata.variable_groups['WBC morphology'] + metadata.variable_groups[
     #     'PLT morphology'] + metadata.variable_groups['RBC arrangement']
@@ -321,39 +322,36 @@ if __name__ == "__main__":
     if only_hard_params:
         vars_to_test = ['LGL', 'Atypical Lymphocyte', 'Aber&Hairy', 'Metamyelocyte', 'Myelocyte', 'Promyelocyte', 'Blast', 'Plasma Cell', 'Smudge Cell']
 
-
     if cbm_thresholding:
         vars_to_test = vars_to_thres
 
     if just_vars:
         vars_to_test = just_vars
+    # endregion
 
 
     if exprt_long:
         include_in_export = vals_to_print + grades_to_test + print_also
-        df_long = methd_comp.df.query(f"Variable in @include_in_export and Investigator!='Mean Investigator'")[['SampleID', 'Site', 'Method', 'Investigator', 'Variable', 'Value', 'Grade', 'Positive']]
-        write_df_to_file(df_long, rf'comp_tables/{save_name}_long_all_revs.csv')
-        df_long = methd_comp.df.query(f"Variable in @include_in_export and Investigator=='Mean Investigator'")[['SampleID', 'Site', 'Method', 'Investigator', 'Variable', 'Value', 'Grade', 'Positive']]
-        write_df_to_file(df_long, rf'comp_tables/{save_name}_long_final_values.csv')
+        df_long = methd_comp.df.query(f"Variable in @include_in_export and Investigator!='Mean Investigator'")[['SampleID', 'Site', 'Method', 'Investigator', 'Original_Investigator', 'Reviewer_Pair', 'Variable', 'Value', 'Grade', 'Positive']]
+        write_df_to_file(df_long, rf'{tables_save_name}_long_all_revs.csv')
+        df_long = methd_comp.df.query(f"Variable in @include_in_export and Investigator=='Mean Investigator'")[['SampleID', 'Site', 'Method', 'Investigator', 'Original_Investigator', 'Reviewer_Pair', 'Variable', 'Value', 'Grade', 'Positive']]
+        write_df_to_file(df_long, rf'{tables_save_name}_long_final_values.csv')
 
 
     if inter:
+        inter_args = {"levels_a": 'Rev1', "levels_b": 'Rev2', "dim_col": "Investigator"}
         if bin_params:
-            methd_comp.batch_compare(levels_a='Rev1', levels_b='Rev2', variables=binary_vars,
-                                     dim_col='Investigator', comp_func='binary')
+            methd_comp.batch_compare(**inter_args, variables=binary_vars, comp_func='binary')
             if by_site:
-                methd_comp.batch_compare(levels_a='Rev1', levels_b='Rev2', variables=binary_vars,
-                                         dim_col='Investigator', split_by='Site', comp_func='binary')
-            methd_comp.save_results(rf'results/mnl/{save_name}_bin_inter.csv', result_type="binary")
+                methd_comp.batch_compare(**inter_args, variables=binary_vars, comp_func='binary', split_by='Site')
+            methd_comp.save_results(rf'{results_save_name}_bin_inter.csv', result_type="binary")
 
-        methd_comp.batch_compare(levels_a='Rev1', levels_b='Rev2', variables=vars_to_test,
-                                 dim_col='Investigator')
+        methd_comp.batch_compare(**inter_args, variables=vars_to_test)
         if by_site:
-            methd_comp.batch_compare(levels_a='Rev1', levels_b='Rev2', variables=vars_to_test,
-                                     dim_col='Investigator', split_by='Site')
-        methd_comp.save_results(rf'results/mnl/{save_name}_reg_inter.csv')
+            methd_comp.batch_compare(**inter_args, variables=vars_to_test, split_by='Site')
+        methd_comp.save_results(rf'{results_save_name}_reg_inter.csv')
         if plot_reg:
-            methd_comp.plot_all_regressions(f'results/mnl/{save_name}_reg_inter.pdf')
+            methd_comp.plot_all_regressions(f'{results_save_name}_reg_inter.pdf')
         methd_comp.clean_calculations()
 
     if by_inv:
@@ -363,13 +361,13 @@ if __name__ == "__main__":
                 rev_row_filt = {"Original_Investigator": [rev, test_arm]}
                 methd_comp_by_rev.batch_compare(levels_a=ref_arm, levels_b=test_arm, variables=vars_to_test,
                                                 row_filters=rev_row_filt)
-        methd_comp_by_rev.save_results(rf'results/mnl/{save_name}_by_rev_reg.csv')
+        methd_comp_by_rev.save_results(rf'{results_save_name}_by_rev_reg.csv')
         if plot_reg:
-            methd_comp_by_rev.plot_all_regressions(f'results/mnl/{save_name}_by_rev_reg.pdf')
+            methd_comp_by_rev.plot_all_regressions(f'{results_save_name}_by_rev_reg.pdf')
 
     if exprt_mtrx:
         methd_comp.export_comparison_matrix(
-            out_path=fr'comp_tables/{save_name}_vals_all_inv.csv',
+            out_path=fr'{tables_save_name}_vals_all_inv.csv',
             row_identifiers=["Site", "SampleID"],
             comparison_dims=("Variable", "Method", "Investigator"),
             needed_vals=vals_to_print,
@@ -377,7 +375,7 @@ if __name__ == "__main__":
 
         if min_wbc_mnl is False:
             methd_comp.export_comparison_matrix(
-                out_path=fr'comp_tables/{save_name}_grades_all_inv.csv',
+                out_path=fr'{tables_save_name}_grades_all_inv.csv',
                 row_identifiers=["Site", "SampleID"],
                 comparison_dims=("Variable", "Method", "Investigator"),
                 needed_vals=morph_vals_to_test,
@@ -385,13 +383,13 @@ if __name__ == "__main__":
 
     if bin_params and exprt_mtrx:
         methd_comp.export_comparison_matrix(
-            out_path=fr'comp_tables/{save_name}_bin.csv',
+            out_path=fr'{tables_save_name}_bin.csv',
             row_identifiers=["Site", "SampleID"],
             comparison_dims=("Variable", "Method", "Investigator"),
             needed_vars=binary_vars,
             value_col="Positive")
         methd_comp.export_comparison_matrix(
-            out_path=fr'comp_tables/{save_name}_bin_vals.csv',
+            out_path=fr'{tables_save_name}_bin_vals.csv',
             row_identifiers=["Site", "SampleID"],
             comparison_dims=("Variable", "Method", "Investigator"),
             needed_vals=binary_vars,
@@ -404,14 +402,15 @@ if __name__ == "__main__":
 
     # binary parameters' sensitivity/specificity
     if bin_params:
-        methd_comp.batch_compare(levels_a=ref_arm, levels_b=test_arm, variables=binary_vars, comp_func='binary')
+        bin_args = {"levels_a": ref_arm, "levels_b": test_arm, "variables": binary_vars, "comp_func": "binary"}
+        methd_comp.batch_compare(**bin_args)
         if by_site:
-            methd_comp.batch_compare(levels_a=ref_arm, levels_b=test_arm, variables=binary_vars, split_by='Site', comp_func='binary')
-        methd_comp.save_results(rf'results/mnl/{save_name}_bin.csv', result_type="binary")
+            methd_comp.batch_compare(**bin_args, split_by='Site')
+        methd_comp.save_results(rf'{results_save_name}_bin.csv', result_type="binary")
 
     if exprt_mtrx:
         methd_comp.export_comparison_matrix(
-            out_path=fr'comp_tables/{save_name}_vals_means.csv',
+            out_path=fr'{tables_save_name}_vals_means.csv',
             row_identifiers=["Site", "SampleID"],
             comparison_dims=("Variable", "Method"),
             needed_vals=vals_to_print,
@@ -420,24 +419,24 @@ if __name__ == "__main__":
     # Run comparisons split by Reviewer Pair
     if by_reviewer_pair:
         methd_comp.batch_compare(levels_a=ref_arm, levels_b=test_arm, variables=vars_to_test, split_by='Reviewer_Pair')
-        methd_comp.save_results(rf'results/mnl/{save_name}_by_revs_reg.csv')
+        methd_comp.save_results(rf'{results_save_name}_by_revs_reg.csv')
         if calc_bias:
             methd_comp.calc_all_biases(metadata.crit_points)
-            methd_comp.save_results(rf'results/mnl/{save_name}_by_revs_bias.xlsx', result_type='bias')
+            methd_comp.save_results(rf'{results_save_name}_by_revs_bias.xlsx', result_type='bias')
         if plot_reg:
-            methd_comp.plot_all_regressions(f'results/mnl/{save_name}_by_revs_reg.pdf')
+            methd_comp.plot_all_regressions(f'{results_save_name}_by_revs_reg.pdf')
         methd_comp.clean_calculations()
 
 
     methd_comp.batch_fit([ref_arm], [test_arm], vars_to_test)
     if by_site:
         methd_comp.batch_fit([ref_arm], [test_arm], vars_to_test, site_filters=sites)
-    methd_comp.save_results(rf'results/mnl/{save_name}_reg.csv')
+    methd_comp.save_results(rf'{results_save_name}_reg.csv')
     if calc_bias:
         methd_comp.calc_all_biases(metadata.crit_points)
-        methd_comp.save_results(rf'results/mnl/{save_name}_bias.xlsx', result_type='bias')
+        methd_comp.save_results(rf'{results_save_name}_bias.xlsx', result_type='bias')
     if plot_reg:
-        methd_comp.plot_all_regressions(f'results/mnl/{save_name}_reg.pdf')
+        methd_comp.plot_all_regressions(f'{results_save_name}_reg.pdf')
 
 r"""
     # ---------------------------------------------------------

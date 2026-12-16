@@ -22,7 +22,7 @@ if __name__ == "__main__":
     save_suffix = ''
     cbm_version = 'v325'  # v317 / v319 / v325
     color = "both"   # RGB / Amber / both
-    inter = False
+    inter = True
     comp_with_cbm = True
     sen_spec = False
 
@@ -52,10 +52,10 @@ if __name__ == "__main__":
     exprt_long = True
     exprt_mtrx = True
     plot_reg = False
-    inv_names_in_export = False  # if False investigators will appear as Rev1 and Rev2 only
+    inv_names_in_export = True  # if False investigators will appear as Rev1 and Rev2 only
     by_rev_comp = False  # perform comparison for each reviewer separately
     rbc_agg_params = True  # parameters like Oval+Ellip, Acan+Echin
-    with_morph_spec = True   # still need to implement
+    with_morph_spec = False   # still need to implement
 
     sites = ['BWH', 'LMU', 'TASMC']
 
@@ -220,10 +220,16 @@ if __name__ == "__main__":
     if exprt_long:
         arb_vars = metadata.variable_groups['RBC inclusions'] + metadata.variable_groups['RBC shape'] + metadata.variable_groups['RBC color']
         df_long = methd_comp.df.query(
+            f"Variable in @arb_vars and Method=='{ref_arm}'")[
+            ['SampleID', 'Site', 'Investigator', 'Original_Investigator', 'Variable', 'Value', 'Grade', 'Positive']]
+        write_df_to_file(df_long, rf'comp_tables/{save_name}_long_all_rev.csv')
+        df_long = methd_comp.df.query(
             f"Variable in @arb_vars and Method=='{ref_arm}' and Investigator=='Mean Investigator'")[
             ['SampleID', 'Site', 'Investigator', 'Variable', 'Value', 'Grade', 'Positive']]
         df_long['Investigator'] = careful_map(df_long['Investigator'], inv_map)
         write_df_to_file(df_long, rf'comp_tables/{save_name}_long.csv')
+
+
 
     if inter:
         int_save_name = f'clv_inter_{crf_ssn}-ssn_no_scrtch-{no_scrtch}_arbrmv-{rmv_brd}_bypair-{intr_by_pair}'
@@ -283,7 +289,7 @@ if __name__ == "__main__":
             # csv with column for each investigator
             methd_comp.export_comparison_matrix(out_path=fr'comp_tables/{save_name}_all_inv.csv',
                                                 row_identifiers=["Site", "SampleID"],
-                                                comparison_dims=("Variable", "Method", "Investigator"),
+                                                comparison_dims=("Variable", "Method", "Original_Investigator"),
                                                 needed_vals=vars_to_print,
                                                 needed_grades=['ScanID'],
                                                 row_completeness="none")
@@ -309,7 +315,7 @@ if __name__ == "__main__":
         if plot_reg:
             methd_comp.plot_all_regressions(f'results/clv/{save_name}_reg_min200WBC.pdf')
 
-
+r"""
     # ---------------------------------------------------------
     # Generate MS Word Appendix
     # ---------------------------------------------------------
@@ -359,7 +365,7 @@ if __name__ == "__main__":
         ref_arm_name='CellaVision Reviews [%]',
         test_arm_name='CBM Analyzer [%]',
     )
-
+"""
 
 
 
