@@ -374,6 +374,6 @@ if __name__ == "__main__":
         serving_bucket_name="scopio_serving_scans_prod_eur",
         serving_prefix="webroot/union",
         local_serving_dir=None,
-        out_dir="snapshot_overlays",
+        out_dir="spatial/snapshot_overlays",
         crop_to_smear=True,
     )
